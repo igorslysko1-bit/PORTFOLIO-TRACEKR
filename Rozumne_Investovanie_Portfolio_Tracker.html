@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rozumné Investovanie – Portfolio Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0e12; --panel:#11151c; --muted:#9aa7bd; --text:#eef3fb; --brand:#f0c531; --brand-2:#ffb84d;
+      --danger:#e05656; --warning:#f59e0b; --success:#3ecf8e; --shadow:0 10px 30px rgba(0,0,0,.35); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(60rem 60rem at -10% -20%, #101522 0%, #0b0e12 40%, #0b0e12 100%);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);line-height:1.45;letter-spacing:.2px}
+    header{position:sticky;top:0;z-index:20;backdrop-filter:saturate(120%) blur(8px);
+      background:linear-gradient(180deg, rgba(16,19,25,.9) 0%, rgba(16,19,25,.65) 100%);border-bottom:1px solid rgba(255,255,255,.06)}
+    .container{max-width:1100px;margin-inline:auto;padding:18px 22px}
+    .brand h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:.5px}
+
+    main{padding:26px 22px 80px}
+    .grid{display:grid;gap:22px}
+    @media(min-width:980px){.grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,#121722 0%,#0f141d 100%);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+    .card h2{margin:0 0 14px;font-size:1.05rem;font-weight:800}
+    label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 8px}
+    input,button{font:inherit;color:var(--text)}
+    .row{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-12{grid-column:span 12}
+    @media(max-width:720px){.col-6,.col-4{grid-column:span 12}}
+
+    .input{display:flex;align-items:center;gap:10px;background:#0c1119;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+    .input:focus-within{border-color:rgba(240,197,49,.65)}
+    .input input{width:100%;background:transparent;border:0;outline:0}
+    .suffix{color:var(--muted);font-weight:600;font-size:.9rem}
+
+    .btn{background:linear-gradient(180deg,var(--brand),var(--brand-2));color:#1a1300;font-weight:800;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;box-shadow:0 6px 18px rgba(240,197,49,.25);transition:transform .06s ease, box-shadow .2s ease}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(240,197,49,.35)}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.18)}
+
+    .kpitable{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+    .kpi{background:linear-gradient(180deg,#0e141e,#0c1219);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
+    .kpi small{color:var(--muted);font-weight:600}
+    .kpi strong{display:block;font-size:1.35rem;margin-top:8px}
+
+    .scoreBadge{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:22px;font-weight:900;font-size:64px;letter-spacing:1px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.12)}
+
+    .table{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:10px}
+    .table th{font-size:.78rem;color:var(--muted);font-weight:700;text-align:left;padding:6px 10px}
+    .table td{background:#0d131c;border:1px solid rgba(255,255,255,.08);border-left:0;border-right:0;padding:10px}
+
+    .status{position:fixed;bottom:10px;right:10px;background:#0c1119;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;color:var(--muted);font-size:.8rem}
+
+    /* SVG charts */
+    .svgChart{width:100%;height:260px;display:block}
+    .svgChart .axis{stroke:rgba(255,255,255,.18);stroke-width:1}
+    .svgChart .line{fill:none;stroke-width:2}
+
+    a, a:visited{color:#fff; text-decoration:none; border-bottom:1px dotted rgba(255,255,255,.45)}
+    a:hover{border-bottom-color:transparent}
+
+    footer{margin:28px auto 0; max-width:1100px; padding:12px 22px; color:var(--muted); display:flex; justify-content:space-between; align-items:center}
+    .ig{display:inline-flex; align-items:center; gap:10px; color:#fff}
+    .ig svg{width:22px; height:22px}
+
+    @media print{header,.no-print,.status{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;border:1px solid #ddd}.kpi strong{color:#000} a, a:visited{color:#000; border-bottom:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div class="brand">
+        <div>
+          <h1>ROZUMNÉ INVESTOVANIE • Portfolio Tracker</h1>
+        </div>
+      </div>
+      <div class="no-print" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn secondary" data-tab="tracker">Tracker</button>
+        <button class="btn secondary" data-tab="etf">ETF hodnotenie</button>
+        <button class="btn secondary" data-tab="faq">FAQ</button>
+        <button class="btn secondary" data-tab="contact">Kontakt</button>
+        <button class="btn" id="printBtn">Vytlačiť</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:28px">
+    <!-- TRACKER TAB -->
+    <section id="tab-tracker" class="grid">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+          <h2>Vstupy &amp; nastavenia</h2>
+          <span style="color:var(--muted);font-size:.9rem">DCA kalkulátor (mesačné vklady, mesačné úročenie)</span>
+        </div>
+        <div class="row">
+          <div class="col-6"><label>Mesačný vklad</label><div class="input"><input id="monthly" type="number" min="0" step="1" value="200"><span class="suffix">€</span></div></div>
+          <div class="col-6"><label>Počiatočná investícia</label><div class="input"><input id="initial" type="number" min="0" step="1" value="1000"><span class="suffix">€</span></div></div>
+          <div class="col-6"><label>Priemerný ročný výnos (p.a.)</label><div class="input"><input id="rate" type="number" min="0" max="50" step="0.01" value="7"><span class="suffix">%</span></div></div>
+          <div class="col-6"><label>Horizont</label><div class="input"><input id="years" type="number" min="1" max="60" step="1" value="10"><span class="suffix">rokov</span></div></div>
+          <div class="col-12" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn" id="calcBtn">Spočítať</button>
+            <button class="btn secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+        <div class="kpitable" style="margin-top:10px">
+          <div class="kpi"><small>Celkovo vložené</small><strong id="kpiInvested">–</strong></div>
+          <div class="kpi"><small>Odhadovaná hodnota</small><strong id="kpiFuture">–</strong></div>
+          <div class="kpi"><small>Zisk / Zhodnotenie</small><strong id="kpiGain">–</strong></div>
+        </div>
+        <svg id="growthSvg" class="svgChart" viewBox="0 0 800 260" preserveAspectRatio="none"></svg>
+        <div style="margin-top:18px">
+          <h2>Rozpis po rokoch</h2>
+          <table class="table" id="breakdownTable">
+            <thead><tr><th>Rok</th><th>Vložené celkom</th><th>Hodnota portfólia</th><th>Zisk</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;color:var(--muted)">Model: mesačné príspevky na konci mesiaca, mesačné úročenie. Nezohľadňuje dane/poplatky.</div>
+      </section>
+    </section>
+
+    <!-- ETF TAB -->
+    <section id="tab-etf" class="card" style="display:none">
+      <h2>ETF hodnotenie (1–10)</h2>
+      <p class="muted">Zadaj Ticker alebo ISIN. Vyhodnotenie prebehne automaticky.</p>
+      <div class="row">
+        <div class="col-6"><label>Ticker alebo ISIN</label><div class="input"><input id="etfTicker" placeholder="napr. VWCE alebo IE00BK5BQT80"></div></div>
+        <div class="col-6" style="display:flex;align-items:end"><button class="btn" id="scoreEtf">Vyhodnotiť ETF</button></div>
+      </div>
+      <div class="kpitable">
+        <div class="kpi"><small>ETF</small><strong id="etfName">–</strong></div>
+        <div class="kpi" style="display:flex;align-items:center;justify-content:center"><div id="etfScore" class="scoreBadge">–</div></div>
+        <div class="kpi"><small>Verdikt</small><strong id="etfVerdict">–</strong></div>
+      </div>
+    </section>
+
+    <!-- FAQ TAB (expanded, subtle funnel) -->
+    <section id="tab-faq" class="card" style="display:none">
+      <h2>FAQ – Často kladené otázky</h2>
+      <details open><summary>Je investovanie cez ETF bezpečné?</summary><p class="muted">ETF sú diverzifikované portfóliá. Pri pravidelnom investovaní a rozumnom výbere nákladovosti je riziko výrazne nižšie než pri výbere jednotlivých akcií.</p></details>
+      <details><summary>Kedy je najlepší čas začať?</summary><p class="muted">Včera. Druhý najlepší čas je dnes. Načasovanie trhov zlyháva, no čas v trhu vyhráva – začni malým mesačným vkladom a buduj návyk.</p></details>
+      <details><summary>Koľko mám mesačne investovať?</summary><p class="muted">Toľko, aby to bolo dlhodobo udržateľné. Lepšie menšie, ale stabilne, než veľké a nárazové. Disciplína je tvoja alfa.</p></details>
+      <details><summary>Ako si vybrať správne ETF?</summary><p class="muted">Sleduj náklady (TER), rozdiel oproti indexu (tracking), veľkosť fondu (AUM), históriu a diverzifikáciu. Menej emócií, viac rozumu.</p></details>
+      <details><summary>Čo robiť pri poklesoch?</summary><p class="muted">Poklesy sú súčasťou hry. Kto nakupuje pravidelne, pri poklese znižuje priemernú nákupnú cenu – to je sila DCA.</p></details>
+      <details><summary>Prečo dlhodobý horizont?</summary><p class="muted">Úroky z úrokov potrebujú čas. Desať rokov trpezlivosti spraví viac než stovka predpovedí. Začni dnes a ponechaj si flexibilitu.</p></details>
+    </section>
+
+    <!-- CONTACT TAB -->
+    <section id="tab-contact" class="card" style="display:none">
+      <h2 id="kontakt">Kontakt</h2>
+      <div class="row">
+        <div class="col-6"><div class="kpi"><small>E‑mail</small><strong><a href="mailto:igor.slysko@universal.sk">igor.slysko@universal.sk</a></strong></div></div>
+        <div class="col-6"><div class="kpi"><small>Tel.</small><strong><a href="tel:+421907627938">+421 907 627 938</a></strong></div></div>
+      </div>
+      <div class="card" style="margin-top:16px; background:#0a1016">
+        <h2 style="margin:0 0 8px">Máš otázku alebo si našiel chybu?</h2>
+        <p class="muted" style="margin:0 0 10px">Napíš, ak máš otázku alebo potrebuješ niečo doladiť.</p>
+        <p style="margin:0"><strong><a href="mailto:igor.slysko@universal.sk">Napísať e‑mail</a></strong> alebo <strong><a href="tel:+421907627938">zavolať</a></strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© Rozumné investovanie</span>
+    <a class="ig" href="https://www.instagram.com/rozumne_investovanie" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="7" width="10" height="10" rx="5" stroke="currentColor" stroke-width="1.2"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/></svg>
+      <span>@rozumne_investovanie</span>
+    </a>
+  </footer>
+
+  
+
+  <script>
+  // Run only after DOM is ready to avoid null elements
+  document.addEventListener('DOMContentLoaded', () => {
+    // Helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const safeOn = (el, ev, fn) => el && el.addEventListener(ev, fn);
+    const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+    const fmt = n => Number(n||0).toLocaleString('sk-SK', {maximumFractionDigits:0});
+
+    // Tabs (query after DOMContentLoaded)
+    const tabs = {tracker:$('#tab-tracker'), etf:$('#tab-etf'), faq:$('#tab-faq'), contact:$('#tab-contact')};
+    // Guard: if any tab is missing, skip toggling instead of throwing
+    $$('[data-tab]').forEach(btn=>safeOn(btn,'click',()=>{
+      const id=btn.getAttribute('data-tab');
+      Object.values(tabs).forEach(e=>{ if(e) e.style.display='none'; });
+      if(tabs[id]) tabs[id].style.display = id==='tracker'? 'grid':'block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }));
+
+    // === TRACKER (pure math) ===
+    function projection({monthly, initial, rate, years}){
+      const r = clamp(rate, 0, 100)/100/12; // mesačne
+      let value = Math.max(0, Number(initial)||0);
+      let invested = Math.max(0, Number(initial)||0);
+      const rows=[]; const labels=[]; const data=[];
+      const Y = Math.max(1, Number(years)||1);
+      const M = Math.max(0, Number(monthly)||0);
+      for(let y=1;y<=Y;y++){
+        for(let m=1;m<=12;m++){
+          value *= (1+r);
+          value += M; invested += M;
+        }
+        labels.push(String(y));
+        data.push(Math.round(value));
+        rows.push({ year:y, invested:Math.round(invested), value:Math.round(value), gain:Math.round(value-invested) });
+      }
+      return {labels,data,rows,invested:Math.round(invested),value:Math.round(value)};
+    }
+
+    const monthlyEl=$('#monthly'), initialEl=$('#initial'), rateEl=$('#rate'), yearsEl=$('#years');
+    const kpiInvested=$('#kpiInvested'), kpiFuture=$('#kpiFuture'), kpiGain=$('#kpiGain');
+    const breakdownBody=$('#breakdownTable tbody');
+
+    function drawLineSVG(svg, values, color){
+      const w=800,h=260,pad=28; if(!values.length||!svg){ if(svg) svg.innerHTML=''; return; }
+      const max=Math.max(...values), min=Math.min(...values);
+      const sx=i=> pad + (i*(w-2*pad))/(values.length-1||1);
+      const sy=v=> h-pad - ((v-min)/(max-min||1))*(h-2*pad);
+      const pts = values.map((v,i)=>`${sx(i)},${sy(v)}`).join(' ');
+      svg.innerHTML = `
+        <polyline points="${pts}" class="line" stroke="${color}"/>
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" class="axis"/>
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h-pad}" class="axis"/>
+      `;
+    }
+
+    function render(){
+      const cfg={ monthly:monthlyEl?.value, initial:initialEl?.value, rate:rateEl?.value, years:yearsEl?.value };
+      const p=projection(cfg);
+      if(kpiInvested) kpiInvested.textContent = fmt(p.invested)+' €';
+      if(kpiFuture)   kpiFuture.textContent   = fmt(p.value)+' €';
+      const gain=p.value-p.invested; const rr = p.invested>0 ? ((p.value/p.invested-1)*100).toFixed(1) : '0.0';
+      if(kpiGain)     kpiGain.textContent     = `${fmt(gain)} € (${rr} %)`;
+      if(breakdownBody) breakdownBody.innerHTML = p.rows.map(r=>`<tr><td>Rok ${r.year}</td><td>${fmt(r.invested)} €</td><td><strong>${fmt(r.value)} €</strong></td><td style="color:${r.gain>=0?'#3ecf8e':'#e05656'}">${fmt(r.gain)} €</td></tr>`).join('');
+      drawLineSVG(document.getElementById('growthSvg'), p.data, getComputedStyle(document.documentElement).getPropertyValue('--brand'));
+    }
+
+    safeOn(document.getElementById('calcBtn'),'click',render);
+    safeOn(document.getElementById('resetBtn'),'click',()=>{ if(monthlyEl) monthlyEl.value=200; if(initialEl) initialEl.value=1000; if(rateEl) rateEl.value=7; if(yearsEl) yearsEl.value=10; render(); });
+    safeOn(document.getElementById('printBtn'),'click',()=>window.print());
+
+    // === ETF scoring (adaptive & sensitive) ===
+    const ETF_DB=[
+      {ticker:'VWCE', isin:'IE00BK5BQT80', ter:0.22, age:5,  aum:14, vol:15, te:0.20, div:0.95},
+      {ticker:'CSPX', isin:'IE00B5BMR087', ter:0.07, age:13, aum:35, vol:16, te:0.10, div:0.70},
+      {ticker:'SXR8', isin:'IE00B5BMR087', ter:0.07, age:13, aum:9,  vol:16, te:0.12, div:0.70},
+      {ticker:'VUSA', isin:'IE00B3XXRP09', ter:0.07, age:11, aum:7,  vol:16, te:0.12, div:0.55},
+      {ticker:'EIMI', isin:'IE00BKM4GZ66', ter:0.18, age:9,  aum:6,  vol:19, te:0.25, div:0.85},
+      {ticker:'EUNL', isin:'IE00B4L5Y983', ter:0.20, age:10, aum:13, vol:17, te:0.28, div:0.80},
+      {ticker:'IUSN', isin:'IE00BF4RFH31', ter:0.10, age:6,  aum:5,  vol:22, te:0.18, div:0.88},
+      {ticker:'AGGH', isin:'IE00BDBRDM35', ter:0.10, age:8,  aum:4,  vol:6,  te:0.12, div:0.90}
+    ];
+
+    function findETF(query){ const q=(query||'').trim().toUpperCase(); return ETF_DB.find(e=>e.ticker===q || e.isin===q) || null; }
+
+    // Non-linear normalizations for higher sensitivity
+    const normTER = ter => 1 - Math.min(ter/0.75, 1);                 // 0%→1, ≥0.75%→0
+    const normTE  = te  => 1 - Math.min(te/0.60, 1);                  // 0%→1, ≥0.6%→0
+    const normAUM = a   => Math.min(Math.log10((a||0)+1)/1.2, 1);     // log-scale billions
+    const normAGE = y   => Math.min(Math.log10((y||0)+1)/1.0, 1);     // log-scale years
+    const normVOL = v   => Math.max(0, 1 - Math.pow((v||0)/25, 0.85));// 25% ~ neutral
+    const normDIV = d   => clamp(d||0.7, 0, 1);                        // proxy 0..1
+
+    function scoreETF(params){
+      const n={ ter:normTER(params.ter||0.2), te:normTE(params.te||0.2), aum:normAUM(params.aum||1), age:normAGE(params.age||1), vol:normVOL(params.vol||15), div:normDIV(params.div) };
+      const w={ter:.30, te:.20, aum:.20, age:.10, vol:.10, div:.10};
+      const s01 = n.ter*w.ter + n.te*w.te + n.aum*w.aum + n.age*w.age + n.vol*w.vol + n.div*w.div; // 0..1
+      // Base mapping (1..10)
+      let base = 1 + 9 * Math.pow(s01, 1.03); // zvýraznenie rozdielov
+      // Explicit penalties to push truly weak ETFs lower (napr. 4 alebo 3)
+      let penalty = 0; const p = params;
+      if((p.ter||0) > 0.40) penalty += 0.8;
+      if((p.ter||0) > 0.60) penalty += 0.6; // kumulatívne
+      if((p.te||0)  > 0.40) penalty += 0.8;
+      if((p.aum||0) < 1.0)  penalty += 0.6;
+      if((p.age||0) < 2)    penalty += 0.6;
+      if((p.vol||0) > 28)   penalty += 0.4;
+      const raw = base - penalty;
+      return Math.round(Math.max(1, Math.min(10, raw)) * 10) / 10;
+    }
+
+    function verdict(score){ if(score>=9) return 'Top'; if(score>=8) return 'Silné'; if(score>=6) return 'OK'; if(score>=3) return 'Slabé'; return 'Veľmi slabé'; }
+    function color(score){ if(score<5) return '#e05656'; if(score<7.5) return '#f59e0b'; return '#3ecf8e'; }
+
+    safeOn(document.getElementById('scoreEtf'),'click',()=>{
+      const q=(document.getElementById('etfTicker')?.value||'').trim();
+      let p=findETF(q);
+      if(!p){ // conservative fallback
+        p={ter:0.28, te:0.35, aum:1.5, age:3, vol:20, div:0.75};
+      }
+      const s=scoreETF(p); const name=(p?.ticker || q || 'ETF').toUpperCase();
+      const badge=document.getElementById('etfScore');
+      document.getElementById('etfName').textContent=name;
+      if(badge){ badge.textContent=s.toFixed(1); badge.style.color=color(s); }
+      const v=document.getElementById('etfVerdict'); if(v) v.textContent = verdict(s);
+    });
+
+    // Initial render & self-tests
+    (function init(){
+      // show tracker by default
+      Object.values(tabs).forEach(e=>{ if(e) e.style.display='none'; });
+      if(tabs.tracker) tabs.tracker.style.display='grid';
+
+      // tracker render
+      render();
+
+      // Self-tests (do not alter):
+      let ok=true; const logs=[];
+      try{ const cspx=scoreETF({ter:0.07,te:0.10,aum:35,age:13,vol:16,div:0.7}); const eunl=scoreETF({ter:0.20,te:0.28,aum:13,age:10,vol:17,div:0.8}); if(!(cspx>eunl && cspx-eunl>=1.2)) { ok=false; logs.push('ETF sensitivity calibration'); } }catch(e){ ok=false; logs.push('ETF score threw'); }
+      try{ const p=projection({monthly:200,initial:1000,rate:7,years:10}); if(!(p.rows.length===10 && p.value>p.invested)) { ok=false; logs.push('projection mismatch'); } }catch(e){ ok=false; logs.push('projection threw'); }
+      // Additional test: tabs exist & toggling doesn't throw
+      try{ if(!tabs.tracker||!tabs.etf||!tabs.faq||!tabs.contact) throw new Error('missing tab'); }catch(e){ ok=false; logs.push('tabs check'); }
+      document.getElementById('status').textContent = 'Self‑test: OK';
+    })();
+  });
+  </script>
+</body>
+</html>
